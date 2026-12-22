@@ -28,17 +28,15 @@ def test_rows_without_close_price_are_dropped(mocker):
         ("TSLA", "USD"),
         ("SPICHA.SW", "CHF"),
         ("ZAL.DE", "EUR"),
-        ("ROG.SW", "CHF"),
+        ("ROP.SW", "CHF"),
     ],
 )
 @pytest.mark.net
-def test_api_returns_reasonable_data(query: str, expected_currency: str):
-    old_start_from = yahoo.START_FROM
-    yahoo.START_FROM = "2022-01-01"
+def test_api_returns_reasonable_data(query: str, expected_currency: str, monkeypatch):
+    monkeypatch.setattr(yahoo, "START_FROM", "2022-01-01")
     df, crncy = yahoo.get_price_history(query)
     assert df.shape[0] > 0
     assert crncy == expected_currency
-    yahoo.START_FROM = old_start_from
 
 
 @pytest.mark.net
