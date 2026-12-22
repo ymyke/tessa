@@ -16,7 +16,7 @@ def test_rows_without_close_price_are_dropped(mocker):
         {"Close": [1.0, 2.0, float("nan")], "Volume": [10, 20, 30]},
         index=pd.date_range("2026-12-17", periods=3, tz="Europe/Zurich"),
     )
-    ticker._price_history._history_metadata = {"currency": "CHF"}
+    ticker.get_history_metadata.return_value = {"currency": "CHF"}
     df, crncy = yahoo.get_price_history("xx")
     assert df["close"].to_list() == [1.0, 2.0]
     assert crncy == "CHF"
