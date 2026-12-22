@@ -30,6 +30,9 @@ def get_price_history(
     # Simplify dataframe:
     df = df.copy()
     df = df[["Close"]]
+    # Yahoo sometimes returns a row with no close price for the most recent day.
+    # Drop such rows so that the latest price is never NaN:
+    df = df.dropna()
     df.index = pd.to_datetime(df.index, utc=True)
     df.index.name = "date"
     df.rename(columns={"Close": "close"}, inplace=True)
