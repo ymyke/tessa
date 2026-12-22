@@ -30,13 +30,12 @@ def get_price_history(
     # Simplify dataframe:
     df = df.copy()
     df = df[["Close"]]
+    # Yahoo sometimes returns a row with no close price for the most recent day.
+    # Drop such rows so that the latest price is never NaN:
+    df = df.dropna()
     df.index = pd.to_datetime(df.index, utc=True)
     df.index.name = "date"
     df.rename(columns={"Close": "close"}, inplace=True)
 
-    # Get currency from metadata already populated by history() above.
-    # Don't use get_history_metadata() — it triggers a second intraday request
-    # that fails for some tickers. See https://github.com/ranaroussi/yfinance/issues/2745
-    # TODO Revert to get_history_metadata() once the issue is fixed in yfinance.
-    currency = ticker._price_history._history_metadata["currency"]
+    currency = ticker.get_history_metadata()["currency"]
     return PriceHistory(df, currency)
